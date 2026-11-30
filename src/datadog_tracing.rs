@@ -211,7 +211,6 @@ where
             .current_span()
             .id()
             .and_then(|id| get_trace_id_from_span_extension_data(id, &ctx));
-        println!("EVENT TARGET={:?}", event.metadata().target());
         self.send_event(
             trace_id,
             ctx.current_span().id().map(|id| id.into_u64()),
