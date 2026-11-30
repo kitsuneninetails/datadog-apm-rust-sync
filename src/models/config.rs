@@ -31,8 +31,6 @@ pub struct Config {
     pub dd_agent: Option<DdAgentConfig>,
     /// Optional Logging Config to also set this tracer as the main logger
     pub logging_config: Option<LoggingConfig>,
-    /// Turn on tracing
-    pub enable_tracing: bool,
 }
 
 impl Default for Config {
@@ -40,7 +38,6 @@ impl Default for Config {
         Config {
             dd_agent: None,
             logging_config: None,
-            enable_tracing: false,
         }
     }
 }

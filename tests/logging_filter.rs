@@ -37,7 +37,6 @@ async fn test_log_filters() {
             mod_filter: vec!["my_test"],
             ..LoggingConfig::default()
         }),
-        enable_tracing: true,
         ..Default::default()
     };
     let _client = DatadogTracing::new(config);

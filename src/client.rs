@@ -1,9 +1,14 @@
+use std::sync::atomic::Ordering;
+
 use crate::models::{
     apm_config::ApmConfig, config::DdAgentConfig, datadog_span::DatadogSpan, span::Span,
 };
 
+use atomic_float::AtomicF64;
 use attohttpc;
 use serde_json::to_string;
+
+pub static SAMPLING_RATE: AtomicF64 = AtomicF64::new(0.0);
 
 #[derive(Debug, Clone)]
 pub struct DdAgentClient {
@@ -13,6 +18,11 @@ pub struct DdAgentClient {
 impl DdAgentClient {
     pub fn new(config: &DdAgentConfig) -> Self {
         let (client_sender, client_requests) = crossbeam_channel::unbounded();
+
+        // Only set the global sample rate once when the tracer is set as the global tracer.
+        // This must be marked unsafe because we are overwriting a global, but it only gets done
+        // once in a process's lifetime.
+        SAMPLING_RATE.store(config.apm_config.sample_rate, Ordering::Release);
 
         for _ in 0..config.num_client_send_threads {
             let env = config.apm_config.env.clone();

@@ -1,6 +1,5 @@
 use crate::{
-    models::{log_record::LogRecord, logging_config::LoggingConfig, trace_command::TraceCommand},
-    TraceId, COMMAND_CHANNEL_RECEIVER, UNIQUEID_COUNTER,
+    COMMAND_CHANNEL_RECEIVER, TraceId, UNIQUEID_COUNTER, client::SAMPLING_RATE, models::{log_record::LogRecord, logging_config::LoggingConfig, trace_command::TraceCommand},
 };
 use chrono::Utc;
 use std::sync::atomic::Ordering;
@@ -104,6 +103,10 @@ pub fn log_level_to_trace_level(level: log::Level) -> tracing::Level {
 pub fn create_unique_id64() -> u64 {
     let millis_since_epoch = (Utc::now().timestamp_millis() << 16) as u64;
     millis_since_epoch + UNIQUEID_COUNTER.fetch_add(1, Ordering::Relaxed) as u64
+}
+
+pub fn get_global_sampling_rate() -> f64 {
+    SAMPLING_RATE.load(Ordering::Acquire)
 }
 
 #[cfg(feature = "json")]

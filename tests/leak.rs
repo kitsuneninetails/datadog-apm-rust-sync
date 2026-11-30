@@ -11,7 +11,6 @@ async fn test_leak() {
             mod_filter: vec!["hyper", "mime", "datadog_apm_sync::client"],
             ..LoggingConfig::default()
         }),
-        enable_tracing: true,
         ..Default::default()
     };
     let _client = DatadogTracing::new(config);

@@ -12,7 +12,7 @@ pub use crate::{
         logging_config::LoggingConfig,
         span::{Span, SqlInfo},
     },
-    utils::{create_unique_id64, log_level_to_trace_level, send_trace},
+    utils::{create_unique_id64, get_global_sampling_rate, log_level_to_trace_level, send_trace},
 };
 
 use crate::models::trace_command::TraceCommand;

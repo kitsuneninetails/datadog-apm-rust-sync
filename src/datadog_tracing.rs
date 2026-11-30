@@ -408,7 +408,6 @@ mod tests {
                 mod_filter: vec!["hyper", "mime", "test_log"],
                 ..LoggingConfig::default()
             }),
-            enable_tracing: true,
             ..Default::default()
         };
         let _client = tracing_subscriber::registry()
