@@ -1,5 +1,7 @@
 use crate::{
-    COMMAND_CHANNEL_RECEIVER, TraceId, UNIQUEID_COUNTER, client::SAMPLING_RATE, models::{log_record::LogRecord, logging_config::LoggingConfig, trace_command::TraceCommand},
+    client::SAMPLING_RATE,
+    models::{log_record::LogRecord, logging_config::LoggingConfig, trace_command::TraceCommand},
+    TraceId, COMMAND_CHANNEL_RECEIVER, UNIQUEID_COUNTER,
 };
 use chrono::Utc;
 use std::sync::atomic::Ordering;
