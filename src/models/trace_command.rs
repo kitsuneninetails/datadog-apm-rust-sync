@@ -7,6 +7,7 @@ use crate::{
 #[derive(Clone, Debug)]
 pub(crate) enum TraceCommand {
     Log(LogRecord),
+    OpenSpan(TraceId),
     CloseSpan(TimeInNanos, SpanExtensionData),
     SendTrace(TraceId),
     Event(EventRecord),
