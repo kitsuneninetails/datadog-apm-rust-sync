@@ -120,8 +120,8 @@ fn add_values_to_span_tags<S>(
     if let Some(span_ref) = span_ref_opt {
         let mut ext = span_ref.extensions_mut();
 
-        if let Some(span_data) = ext.get_mut::<SpanExtensionData>() {
-            span_data.fill_data(values);
+        let new_trace_id = if let Some(span_data) = ext.get_mut::<SpanExtensionData>() {
+            span_data.fill_data(values)
         } else {
             let nanos = Utc::now().timestamp_nanos_opt().unwrap_or(0) as u64;
             let mut new_data = SpanExtensionData::new(
@@ -133,8 +133,15 @@ fn add_values_to_span_tags<S>(
             if let Some(parent_id) = parent {
                 new_data.parent_id = Some(parent_id.into_u64());
             }
-            new_data.fill_data(values);
+            let new_trace_id = new_data.fill_data(values);
             ext.insert(new_data);
+            new_trace_id
+        };
+
+        if let Some(trace_id) = new_trace_id {
+            _ = COMMAND_CHANNEL_RECEIVER
+                .0
+                .send(TraceCommand::OpenSpan(trace_id));
         }
     }
 }

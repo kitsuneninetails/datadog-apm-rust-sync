@@ -16,19 +16,24 @@ pub(crate) fn trace_server_loop(
     log_config: Option<LoggingConfig>,
 ) {
     let mut storage = TraceSpanStorage::new();
+    let auto_flush = debug_sender.is_none();
+
     let Ok(recv) = COMMAND_CHANNEL_RECEIVER.1.try_lock() else {
         println!("Datadog tracing layer server loop already running, abandoning new start loop.");
         return;
     };
+
     loop {
         match recv.recv() {
             Ok(TraceCommand::Log(record)) => {
                 log_config.as_ref().inspect(|lc| filter_log(lc, record));
             }
+            Ok(TraceCommand::OpenSpan(trace_id)) => {
+                storage.open_span(trace_id);
+            }
             Ok(TraceCommand::CloseSpan(end_time, span_data)) => {
-                let trace_id_opt = span_data.trace_id;
-                if let Some(trace_id) = trace_id_opt {
-                    storage.add_span_for_trace(
+                if let Some(trace_id) = span_data.trace_id {
+                    let flushed = storage.close_span(
                         trace_id,
                         Span {
                             id: span_data.id,
@@ -41,7 +46,12 @@ pub(crate) fn trace_server_loop(
                             sql: None,
                             duration: end_time - span_data.start,
                         },
+                        auto_flush,
                     );
+                    // The last open span of the trace closed, so the trace is complete.
+                    if let (Some(send_vec), Some(cl)) = (flushed, client.as_ref()) {
+                        cl.send(send_vec);
+                    }
                 }
             }
             Ok(TraceCommand::Event(event)) => {
