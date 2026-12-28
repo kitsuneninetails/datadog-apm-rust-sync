@@ -27,16 +27,30 @@ impl SpanExtensionData {
         }
     }
 
-    pub fn fill_data(&mut self, values: impl SpanExtensionDataRecordable) {
+    pub fn fill_data(&mut self, values: impl SpanExtensionDataRecordable) -> Option<TraceId> {
         let mut new_span_visitor = HashMapVisitor::new();
         values.record_visit(&mut new_span_visitor);
+
+        let mut new_trace_id = None;
 
         if let Some(id) = new_span_visitor
             .fields
             .remove("trace_id")
             .and_then(|s| s.parse::<u64>().ok())
         {
-            self.trace_id = Some(id);
+            match self.trace_id {
+                None => {
+                    self.trace_id = Some(id);
+                    new_trace_id = Some(id);
+                }
+                Some(existing) if existing != id => {
+                    println!(
+                        "Datadog tracing: ignoring attempt to change trace_id of span {} ('{}') from {} to {}",
+                        self.id, self.name, existing, id
+                    );
+                }
+                Some(_) => {}
+            }
         }
 
         if let Some(parent_id) = new_span_visitor
@@ -51,6 +65,7 @@ impl SpanExtensionData {
             self.name = name;
         }
         self.tags.extend(new_span_visitor.fields);
+        new_trace_id
     }
 }
 
